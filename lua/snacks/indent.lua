@@ -313,12 +313,7 @@ end
 ---@return boolean
 local function has_error(scope)
   local node = (scope --[[@as snacks.scope.TSScope]]).node
-  if not node then
-    return false
-  end
-  -- the node can belong to an outdated tree, so guard against it being invalid
-  local ok, ret = pcall(node.has_error, node)
-  return ok and ret or false
+  return node ~= nil and node:has_error()
 end
 
 --- Render the scope overlapping the given range

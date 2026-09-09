@@ -137,6 +137,13 @@ function Scope:__eq(other)
     and self.from == other.from
     and self.to == other.to
     and self.indent == other.indent
+    -- Two treesitter scopes with the same range are not interchangeable when they
+    -- come from different trees: the older one holds a node from the tree as it was
+    -- before the edit. Anything read from that node (`has_error`, `parent`, `inner`, ...)
+    -- would keep reporting pre-edit state. Nodes compare equal as long as the tree
+    -- is untouched, so this only reports a change when the buffer was actually reparsed.
+    -- `nil == nil` for indent based scopes, which have no node.
+    and (self --[[@as snacks.scope.TSScope]]).node == (other --[[@as snacks.scope.TSScope]]).node
 end
 
 ---@generic T: snacks.scope.Scope
